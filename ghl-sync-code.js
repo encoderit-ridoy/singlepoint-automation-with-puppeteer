@@ -2,7 +2,7 @@
 // HAWKSOFT TO GHL TRANSFORMATION - V4
 // Simplified tagging: HS Lead + one lifecycle tag + do-not-market
 //   Lifecycle (mutually exclusive, priority order):
-//     1. Active-Client    -> any policy Active / New / Renewal / Inforce
+//     1. Active-Client    -> any policy Active / New / Renewal / Inforce / Reinstated
 //     2. Prospect-Client  -> no active, has Prospect policy (or no policies / client status Prospect)
 //     3. Inactive-Client  -> no active/prospect, has Cancelled / Nonrenew / Expired policy
 // All custom fields unchanged from V3.
@@ -351,8 +351,8 @@ const policies = safeArray(safeGet(hawksoftClient, "policies", []));
 let totalPremium = 0;
 let totalQuotedPremium = 0;
 
-// "New" policies count as active (same as Active / Renewal / Inforce)
-const ACTIVE_STATUSES = new Set(["active", "new", "renewal", "inforce"]);
+// "New" and "Reinstated" policies count as active (same as Active / Renewal / Inforce)
+const ACTIVE_STATUSES = new Set(["active", "new", "renewal", "inforce", "reinstated"]);
 // "Lead" from HawkSoft is treated as Prospect
 const PROSPECT_STATUSES = new Set(["prospect", "lead"]);
 
@@ -571,9 +571,9 @@ ghlContact.customFields.cancelled_policies_count = cancelledPolicies.length;
 // ---- Active policy number for email subjects ----
 // Use {{contact.active_policy_number}} in templates instead of policyN_number,
 // so a cancelled policy in slot 1 never shows up in the subject.
-// Only Active / New / Renewal policies qualify. If several, the most recent
+// Only Active / New / Renewal / Reinstated policies qualify. If several, the most recent
 // one (latest effective date) wins. Empty when the client has none.
-const SUBJECT_POLICY_STATUSES = new Set(["active", "new", "renewal"]);
+const SUBJECT_POLICY_STATUSES = new Set(["active", "new", "renewal", "reinstated"]);
 const effTime = (p) => {
   const t = new Date(p.effectiveDate).getTime();
   return isNaN(t) ? 0 : t;
